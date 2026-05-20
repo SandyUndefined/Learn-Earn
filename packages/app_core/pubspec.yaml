@@ -1,0 +1,14 @@
+name: app_core
+description: Shared pure Dart domain models and product constants for Learn&Earn.
+version: 0.0.1
+
+environment:
+  sdk: ^3.11.3
+
+resolution: workspace
+
+dependencies: {}
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  test: ^1.25.15

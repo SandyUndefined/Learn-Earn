@@ -1,1 +1,26 @@
-# Learn-Earn
+# Learn&Earn
+
+Flutter monorepo for Learn&Earn, a gamified financial literacy app for children
+aged 9-13 in India.
+
+## Workspace
+
+- `apps/learn_earn` - Flutter mobile/web app.
+- `packages/app_core` - Product/domain constants and shared pure Dart models.
+- `packages/app_ui` - Shared Flutter theme and design tokens.
+
+## Getting Started
+
+```sh
+flutter pub get
+dart run melos bootstrap
+dart run melos run analyze
+dart run melos run test
+```
+
+Run the app:
+
+```sh
+cd apps/learn_earn
+flutter run
+```

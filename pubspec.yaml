@@ -1,0 +1,36 @@
+name: learn_earn_workspace
+description: Flutter monorepo workspace for the Learn&Earn product.
+publish_to: none
+
+environment:
+  sdk: ^3.11.3
+
+workspace:
+  - apps/learn_earn
+  - packages/app_core
+  - packages/app_ui
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  melos: ^7.0.0
+
+melos:
+  command:
+    bootstrap:
+      usePubspecOverrides: false
+  scripts:
+    analyze:
+      description: Run static analysis across every workspace package.
+      run: dart run melos exec -- "dart analyze ."
+    format:
+      description: Format all Dart sources in the workspace.
+      run: dart format .
+    test:
+      description: Run Dart and Flutter tests across the workspace.
+      run: dart run melos run test:dart && dart run melos run test:flutter
+    test:dart:
+      description: Run tests for pure Dart packages.
+      run: dart run melos exec --no-flutter --dir-exists=test -- "dart test"
+    test:flutter:
+      description: Run tests for Flutter packages.
+      run: dart run melos exec --flutter --dir-exists=test -c 1 -- "flutter test"
