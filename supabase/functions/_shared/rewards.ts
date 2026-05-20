@@ -11,7 +11,7 @@ export async function awardLearningReward(
   adminClient: SupabaseClient,
   input: {
     userId: string;
-    source: 'lesson' | 'quiz' | 'game' | 'streak' | 'admin';
+    source: 'lesson' | 'quiz' | 'game' | 'daily_quest' | 'streak' | 'admin';
     sourceId: string;
     xp: number;
     coins: number;

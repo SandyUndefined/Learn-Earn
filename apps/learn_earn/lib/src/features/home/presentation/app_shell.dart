@@ -40,9 +40,9 @@ class AppShell extends StatelessWidget {
             label: 'Rewards',
           ),
           NavigationDestination(
-            icon: Icon(Icons.family_restroom_outlined),
-            selectedIcon: Icon(Icons.family_restroom),
-            label: 'Parent',
+            icon: Icon(Icons.groups_outlined),
+            selectedIcon: Icon(Icons.groups),
+            label: 'Social',
           ),
         ],
       ),

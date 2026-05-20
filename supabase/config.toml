@@ -25,5 +25,8 @@ verify_jwt = true
 [functions.complete-game-session]
 verify_jwt = true
 
+[functions.claim-daily-quest]
+verify_jwt = true
+
 [functions.parental-consent]
 verify_jwt = true

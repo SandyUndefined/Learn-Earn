@@ -10,8 +10,8 @@ import '../features/home/presentation/app_shell.dart';
 import '../features/home/presentation/games_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/learn_screen.dart';
-import '../features/home/presentation/parent_dashboard_screen.dart';
 import '../features/home/presentation/rewards_screen.dart';
+import '../features/home/presentation/social_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/parent_onboarding/presentation/parent_onboarding_screen.dart';
 
@@ -20,7 +20,7 @@ final _shellNavigatorHomeKey = GlobalKey<NavigatorState>();
 final _shellNavigatorLearnKey = GlobalKey<NavigatorState>();
 final _shellNavigatorGamesKey = GlobalKey<NavigatorState>();
 final _shellNavigatorRewardsKey = GlobalKey<NavigatorState>();
-final _shellNavigatorParentKey = GlobalKey<NavigatorState>();
+final _shellNavigatorSocialKey = GlobalKey<NavigatorState>();
 
 final routerProvider = Provider<GoRouter>((ref) {
   final analytics = ref.watch(appAnalyticsProvider);
@@ -112,12 +112,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
-            navigatorKey: _shellNavigatorParentKey,
+            navigatorKey: _shellNavigatorSocialKey,
             routes: [
               GoRoute(
-                path: '/parent',
-                name: 'parent',
-                builder: (context, state) => const ParentDashboardScreen(),
+                path: '/social',
+                name: 'social',
+                builder: (context, state) => const SocialScreen(),
               ),
             ],
           ),
