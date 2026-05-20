@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +13,7 @@ import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/learn_screen.dart';
 import '../features/home/presentation/rewards_screen.dart';
 import '../features/home/presentation/social_screen.dart';
+import '../features/games/presentation/game_player_screen.dart';
 import '../features/learning/presentation/lesson_player_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/parent_onboarding/presentation/parent_onboarding_screen.dart';
@@ -75,6 +77,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           return LessonPlayerScreen(
             lessonId: state.pathParameters['lessonId'] ?? '',
           );
+        },
+      ),
+      GoRoute(
+        path: '/game/:gameType',
+        name: 'game-player',
+        builder: (context, state) {
+          final rawType = state.pathParameters['gameType'];
+          final gameType = MiniGameType.values.firstWhere(
+            (type) => type.name == rawType,
+            orElse: () => MiniGameType.savingChallenge,
+          );
+          return GamePlayerScreen(gameType: gameType);
         },
       ),
       StatefulShellRoute.indexedStack(

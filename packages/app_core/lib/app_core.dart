@@ -26,12 +26,44 @@ class ProductModule {
 
 enum XpActivityType { lesson, quiz, game, dailyQuest, streak }
 
+enum MiniGameType { savingChallenge, budgetSimulator, investmentSimulator }
+
 class RewardBundle {
   const RewardBundle({required this.xp, required this.coins, this.reason = ''});
 
   final int xp;
   final int coins;
   final String reason;
+}
+
+class MiniGameDefinition {
+  const MiniGameDefinition({
+    required this.type,
+    required this.title,
+    required this.description,
+    required this.learningGoal,
+    required this.iconName,
+  });
+
+  final MiniGameType type;
+  final String title;
+  final String description;
+  final String learningGoal;
+  final String iconName;
+}
+
+class GameSessionSummary {
+  const GameSessionSummary({
+    required this.gameType,
+    required this.score,
+    required this.durationSeconds,
+    required this.reward,
+  });
+
+  final MiniGameType gameType;
+  final int score;
+  final int durationSeconds;
+  final RewardBundle reward;
 }
 
 class XpEngine {
@@ -429,6 +461,30 @@ const learnEarnLevelProgression = LevelProgression([
   LevelDefinition(level: 4, title: 'Beginner Investor', requiredXp: 650),
   LevelDefinition(level: 5, title: 'Money Mentor', requiredXp: 1000),
 ]);
+
+const sampleMiniGames = [
+  MiniGameDefinition(
+    type: MiniGameType.savingChallenge,
+    title: 'Saving Challenge',
+    description: 'Catch coins and skip impulse buys before time runs out.',
+    learningGoal: 'Practice saving before spending.',
+    iconName: 'savings',
+  ),
+  MiniGameDefinition(
+    type: MiniGameType.budgetSimulator,
+    title: 'Budget Simulator',
+    description: 'Buy needs, weigh wants, and keep money for savings.',
+    learningGoal: 'Plan a balanced budget.',
+    iconName: 'account_balance_wallet',
+  ),
+  MiniGameDefinition(
+    type: MiniGameType.investmentSimulator,
+    title: 'Investment Simulator',
+    description: 'Allocate tokens and watch risk change your portfolio.',
+    learningGoal: 'Understand risk and diversification.',
+    iconName: 'trending_up',
+  ),
+];
 
 const learnEarnProduct = LearnEarnProduct(
   name: 'Learn&Earn',

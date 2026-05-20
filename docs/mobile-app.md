@@ -9,6 +9,8 @@ The Flutter app uses a feature-first structure under `apps/learn_earn/lib/src`.
 - `features` - onboarding, auth, parent onboarding, child profile, and home tabs.
 - `features/gamification` - XP, levels, daily quests, rewards, leaderboard,
   and friends data/UI.
+- `features/games` - Flame mini-games, game session submission, and game reward
+  summaries.
 - `features/learning` - lesson catalog, adaptive recommendation, lesson player,
   quiz flow, and progress sync.
 - `shared` - reusable loading, empty, and page widgets.
@@ -46,6 +48,20 @@ sample content locally. Lessons support:
 Admin CMS operations are represented by the `lessons`, `quizzes`,
 `quiz_answers`, storage `lesson-assets`, and `cms_events` tables. Admin UI can be
 added on top of the same tables without changing the mobile learning player.
+
+## Mini-Games
+
+The Games tab contains three playable Flame games:
+
+- Saving Challenge: tap falling coins and avoid impulse buys.
+- Budget Simulator: buy needs, manage wants, and preserve savings.
+- Investment Simulator: allocate tokens across assets and watch risk affect the
+  portfolio.
+
+Each game uses Flame for rendering, animation, timing, and tap handling. Sound
+effects use Flutter system sounds, so no external audio assets are required yet.
+Completed sessions call the existing `complete-game-session` Edge Function when
+Supabase is configured and otherwise calculate a local reward for development.
 
 ## Runtime Config
 

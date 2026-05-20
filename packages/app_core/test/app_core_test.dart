@@ -71,4 +71,12 @@ void main() {
     expect(recommendation.lesson.difficulty, LessonDifficulty.advanced);
     expect(recommendation.reason, contains('harder'));
   });
+
+  test('defines three playable mini-games', () {
+    expect(sampleMiniGames, hasLength(3));
+    expect(
+      sampleMiniGames.map((game) => game.type),
+      containsAll(MiniGameType.values),
+    );
+  });
 }
