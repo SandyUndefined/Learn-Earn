@@ -8,6 +8,7 @@ aged 9-13 in India.
 - `apps/learn_earn` - Flutter mobile/web app.
 - `packages/app_core` - Product/domain constants and shared pure Dart models.
 - `packages/app_ui` - Shared Flutter theme and design tokens.
+- `supabase` - Backend migrations, storage policies, and Edge Functions.
 
 ## Getting Started
 
@@ -24,3 +25,5 @@ Run the app:
 cd apps/learn_earn
 flutter run
 ```
+
+Backend setup is documented in [docs/backend.md](docs/backend.md).

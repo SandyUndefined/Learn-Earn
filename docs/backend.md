@@ -1,0 +1,85 @@
+# Phase 1 Backend
+
+This backend foundation uses Supabase Auth, Postgres, Storage, RLS, and Edge
+Functions. Flutter should call Supabase directly for reads covered by RLS, and
+call Edge Functions for reward-bearing writes.
+
+## Local Prerequisites
+
+Install the Supabase CLI before running migrations locally:
+
+```sh
+brew install supabase/tap/supabase
+```
+
+Then start the local stack:
+
+```sh
+supabase start
+supabase db reset
+supabase functions serve submit-quiz
+supabase functions serve complete-game-session
+supabase functions serve parental-consent
+```
+
+## Schema
+
+Core PRD tables:
+
+- `users`
+- `parent_child_relations`
+- `lessons`
+- `quizzes`
+- `achievements`
+- `wallets`
+- `streaks`
+- `game_sessions`
+- `leaderboards`
+
+Supporting tables:
+
+- `quiz_answers` keeps answer keys out of normal child reads.
+- `quiz_attempts` stores quiz history.
+- `user_achievements` stores awarded badges.
+- `wallet_transactions` makes XP and coin awards auditable and idempotent.
+
+## Reward Flow
+
+Reward-bearing client actions should not mutate wallets directly.
+
+1. Flutter calls `submit-quiz` or `complete-game-session` with the user's JWT.
+2. The Edge Function validates the JWT with Supabase Auth.
+3. The function computes or validates the reward server-side.
+4. The function calls `award_learning_reward` using the service-role key.
+5. The database updates wallet totals, streaks, and eligible badges in one path.
+
+Leaderboards are rebuilt through `refresh_global_leaderboard`, also restricted to
+the service role. This keeps ranking writes out of the Flutter client.
+
+## COPPA-Safe Defaults
+
+- Child profiles use `age_band`, not date of birth.
+- Parent consent is explicit via `parent_child_relations`.
+- Children can read their own progress; parents can read linked child progress.
+- Reward and consent mutations require Edge Functions and server-side checks.
+- Storage buckets are private except published lesson assets.
+- Service-role keys must never be shipped in Flutter.
+
+## Edge Function Environment
+
+Set these secrets in Supabase:
+
+```sh
+supabase secrets set \
+  SUPABASE_URL=... \
+  SUPABASE_ANON_KEY=... \
+  SUPABASE_SERVICE_ROLE_KEY=...
+```
+
+Deploy:
+
+```sh
+supabase functions deploy submit-quiz
+supabase functions deploy complete-game-session
+supabase functions deploy parental-consent
+```
