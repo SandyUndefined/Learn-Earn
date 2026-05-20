@@ -1,13 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learn_earn/main.dart';
 
 void main() {
-  testWidgets('renders the PRD-aligned home shell', (tester) async {
-    await tester.pumpWidget(const LearnEarnApp());
+  testWidgets('renders the onboarding-first app foundation', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: LearnEarnApp()));
 
     expect(find.text('Learn&Earn'), findsOneWidget);
-    expect(find.text('Parent'), findsOneWidget);
-    expect(find.text('Smart Spending', skipOffstage: false), findsOneWidget);
-    expect(find.text('AI Mentor', skipOffstage: false), findsOneWidget);
+    expect(find.text('Story-first lessons'), findsOneWidget);
+    expect(
+      find.text('Create child account', skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(find.text('Parent setup', skipOffstage: false), findsOneWidget);
   });
 }

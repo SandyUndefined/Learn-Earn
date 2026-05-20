@@ -27,3 +27,4 @@ flutter run
 ```
 
 Backend setup is documented in [docs/backend.md](docs/backend.md).
+Mobile app setup is documented in [docs/mobile-app.md](docs/mobile-app.md).
