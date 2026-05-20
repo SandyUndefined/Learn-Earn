@@ -12,6 +12,7 @@ import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/learn_screen.dart';
 import '../features/home/presentation/rewards_screen.dart';
 import '../features/home/presentation/social_screen.dart';
+import '../features/learning/presentation/lesson_player_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/parent_onboarding/presentation/parent_onboarding_screen.dart';
 
@@ -66,6 +67,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/child-profile',
         name: 'child-profile',
         builder: (context, state) => const ChildProfileScreen(),
+      ),
+      GoRoute(
+        path: '/lesson/:lessonId',
+        name: 'lesson-player',
+        builder: (context, state) {
+          return LessonPlayerScreen(
+            lessonId: state.pathParameters['lessonId'] ?? '',
+          );
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

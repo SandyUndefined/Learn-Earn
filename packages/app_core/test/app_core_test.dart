@@ -47,4 +47,28 @@ void main() {
     expect(sampleGamificationSnapshot.leaderboard, isNotEmpty);
     expect(sampleGamificationSnapshot.friends, isNotEmpty);
   });
+
+  test('sample lessons include all required content types', () {
+    final types = sampleLessons
+        .expand((lesson) => lesson.blocks)
+        .map((block) => block.type)
+        .toSet();
+
+    expect(types, contains(LessonContentType.story));
+    expect(types, contains(LessonContentType.flashcard));
+    expect(types, contains(LessonContentType.interactive));
+    expect(sampleLessons.expand((lesson) => lesson.quiz), isNotEmpty);
+  });
+
+  test('adaptive learning recommends based on score and streak', () {
+    final recommendation = const AdaptiveLearningEngine().recommend(
+      lessons: sampleLessons,
+      progressByLessonId: const {},
+      recentQuizScore: 0.9,
+      streakDays: 4,
+    );
+
+    expect(recommendation.lesson.difficulty, LessonDifficulty.advanced);
+    expect(recommendation.reason, contains('harder'));
+  });
 }

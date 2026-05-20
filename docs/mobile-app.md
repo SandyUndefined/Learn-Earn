@@ -9,6 +9,8 @@ The Flutter app uses a feature-first structure under `apps/learn_earn/lib/src`.
 - `features` - onboarding, auth, parent onboarding, child profile, and home tabs.
 - `features/gamification` - XP, levels, daily quests, rewards, leaderboard,
   and friends data/UI.
+- `features/learning` - lesson catalog, adaptive recommendation, lesson player,
+  quiz flow, and progress sync.
 - `shared` - reusable loading, empty, and page widgets.
 
 State management is Riverpod. Navigation is GoRouter with a stateful tab shell.
@@ -28,6 +30,22 @@ The app renders a complete engagement loop from `GamificationRepository`:
 
 Notification events and preferences are stored in Supabase. Push delivery should
 be connected through Firebase Cloud Messaging after `flutterfire configure`.
+
+## Learning Flow
+
+The Learn tab loads lessons from Supabase when configured and falls back to
+sample content locally. Lessons support:
+
+- Story blocks.
+- Flashcards.
+- Interactive prompt blocks.
+- End-of-lesson quizzes.
+- Adaptive recommendations based on quiz score and streak.
+- Completion rewards through the `complete-lesson` Edge Function.
+
+Admin CMS operations are represented by the `lessons`, `quizzes`,
+`quiz_answers`, storage `lesson-assets`, and `cms_events` tables. Admin UI can be
+added on top of the same tables without changing the mobile learning player.
 
 ## Runtime Config
 

@@ -264,6 +264,164 @@ class GamificationSnapshot {
       dailyQuests.where((quest) => quest.isComplete).length;
 }
 
+enum LessonContentType { story, flashcard, interactive }
+
+enum LessonDifficulty { beginner, intermediate, advanced }
+
+class LessonContentBlock {
+  const LessonContentBlock({
+    required this.id,
+    required this.type,
+    required this.title,
+    required this.body,
+    this.prompt,
+    this.options = const [],
+  });
+
+  final String id;
+  final LessonContentType type;
+  final String title;
+  final String body;
+  final String? prompt;
+  final List<String> options;
+}
+
+class QuizQuestion {
+  const QuizQuestion({
+    required this.id,
+    required this.prompt,
+    required this.options,
+    required this.correctOptionIndex,
+    required this.explanation,
+  });
+
+  final String id;
+  final String prompt;
+  final List<String> options;
+  final int correctOptionIndex;
+  final String explanation;
+
+  bool isCorrect(int selectedOptionIndex) {
+    return selectedOptionIndex == correctOptionIndex;
+  }
+}
+
+class LessonDefinition {
+  const LessonDefinition({
+    required this.id,
+    required this.moduleId,
+    required this.title,
+    required this.summary,
+    required this.difficulty,
+    required this.estimatedMinutes,
+    required this.xpReward,
+    required this.coinReward,
+    required this.blocks,
+    required this.quiz,
+  });
+
+  final String id;
+  final String moduleId;
+  final String title;
+  final String summary;
+  final LessonDifficulty difficulty;
+  final int estimatedMinutes;
+  final int xpReward;
+  final int coinReward;
+  final List<LessonContentBlock> blocks;
+  final List<QuizQuestion> quiz;
+}
+
+class LessonProgress {
+  const LessonProgress({
+    required this.lessonId,
+    required this.completedBlockIds,
+    required this.quizScore,
+    required this.isCompleted,
+  });
+
+  const LessonProgress.empty(this.lessonId)
+    : completedBlockIds = const {},
+      quizScore = 0,
+      isCompleted = false;
+
+  final String lessonId;
+  final Set<String> completedBlockIds;
+  final double quizScore;
+  final bool isCompleted;
+
+  double completionFor(LessonDefinition lesson) {
+    final blockTotal = lesson.blocks.length;
+    final quizWeight = lesson.quiz.isEmpty ? 0 : 1;
+    final totalUnits = blockTotal + quizWeight;
+
+    if (totalUnits == 0) {
+      return isCompleted ? 1 : 0;
+    }
+
+    final completedUnits =
+        completedBlockIds.length.clamp(0, blockTotal) +
+        (quizScore > 0 ? quizScore : 0);
+    return (completedUnits / totalUnits).clamp(0, 1);
+  }
+}
+
+class LessonRecommendation {
+  const LessonRecommendation({required this.lesson, required this.reason});
+
+  final LessonDefinition lesson;
+  final String reason;
+}
+
+class AdaptiveLearningEngine {
+  const AdaptiveLearningEngine();
+
+  LessonDifficulty nextDifficulty({
+    required double recentQuizScore,
+    required int streakDays,
+  }) {
+    if (recentQuizScore >= 0.85 && streakDays >= 3) {
+      return LessonDifficulty.advanced;
+    }
+    if (recentQuizScore >= 0.6) {
+      return LessonDifficulty.intermediate;
+    }
+    return LessonDifficulty.beginner;
+  }
+
+  LessonRecommendation recommend({
+    required List<LessonDefinition> lessons,
+    required Map<String, LessonProgress> progressByLessonId,
+    required double recentQuizScore,
+    required int streakDays,
+  }) {
+    final targetDifficulty = nextDifficulty(
+      recentQuizScore: recentQuizScore,
+      streakDays: streakDays,
+    );
+    final incomplete = lessons.where((lesson) {
+      return !(progressByLessonId[lesson.id]?.isCompleted ?? false);
+    }).toList();
+    final exact = incomplete.where((lesson) {
+      return lesson.difficulty == targetDifficulty;
+    }).toList();
+    final candidates = exact.isEmpty ? incomplete : exact;
+    final lesson = candidates.isEmpty ? lessons.first : candidates.first;
+
+    return LessonRecommendation(
+      lesson: lesson,
+      reason: switch (targetDifficulty) {
+        LessonDifficulty.beginner =>
+          'Build confidence with a quick foundation.',
+        LessonDifficulty.intermediate =>
+          'You are ready for a stronger challenge.',
+        LessonDifficulty.advanced =>
+          'Your streak and quiz score unlocked a harder lesson.',
+      },
+    );
+  }
+}
+
 const learnEarnLevelProgression = LevelProgression([
   LevelDefinition(level: 1, title: 'Money Rookie', requiredXp: 0),
   LevelDefinition(level: 2, title: 'Smart Saver', requiredXp: 150),
@@ -402,3 +560,139 @@ final sampleGamificationSnapshot = GamificationSnapshot(
     ),
   ],
 );
+
+const sampleLessons = [
+  LessonDefinition(
+    id: 'needs-vs-wants',
+    moduleId: 'money-basics',
+    title: 'Needs vs Wants',
+    summary: 'Help a character choose what matters first.',
+    difficulty: LessonDifficulty.beginner,
+    estimatedMinutes: 5,
+    xpReward: 25,
+    coinReward: 6,
+    blocks: [
+      LessonContentBlock(
+        id: 'story-1',
+        type: LessonContentType.story,
+        title: 'Mira at the Market',
+        body:
+            'Mira has Rs. 200. She needs lunch and wants a new sticker pack. Her goal is to save Rs. 50 today.',
+      ),
+      LessonContentBlock(
+        id: 'flashcard-1',
+        type: LessonContentType.flashcard,
+        title: 'Need',
+        body: 'A need is something important for health, safety, or school.',
+      ),
+      LessonContentBlock(
+        id: 'choice-1',
+        type: LessonContentType.interactive,
+        title: 'Make the Choice',
+        body:
+            'Choose lunch first, then decide if the sticker pack still fits the budget.',
+        prompt: 'What should Mira buy first?',
+        options: ['Lunch', 'Sticker pack', 'Nothing'],
+      ),
+    ],
+    quiz: [
+      QuizQuestion(
+        id: 'q1',
+        prompt: 'Which item is most likely a need?',
+        options: ['School notebook', 'Extra toy', 'Game skin'],
+        correctOptionIndex: 0,
+        explanation: 'A notebook supports schoolwork, so it is a need.',
+      ),
+    ],
+  ),
+  LessonDefinition(
+    id: 'upi-safety',
+    moduleId: 'smart-spending',
+    title: 'UPI Safety Signals',
+    summary: 'Spot safe and unsafe payment requests.',
+    difficulty: LessonDifficulty.intermediate,
+    estimatedMinutes: 6,
+    xpReward: 30,
+    coinReward: 8,
+    blocks: [
+      LessonContentBlock(
+        id: 'story-1',
+        type: LessonContentType.story,
+        title: 'The Surprise Message',
+        body:
+            'A message says Kabir won a prize and must share a payment PIN. Kabir pauses and asks a parent.',
+      ),
+      LessonContentBlock(
+        id: 'flashcard-1',
+        type: LessonContentType.flashcard,
+        title: 'Payment PIN',
+        body:
+            'A payment PIN is private. Never share it in chat, calls, or forms.',
+      ),
+      LessonContentBlock(
+        id: 'choice-1',
+        type: LessonContentType.interactive,
+        title: 'Safety Check',
+        body: 'A real payment app will not ask for your PIN to receive money.',
+        prompt: 'What should Kabir do?',
+        options: ['Share the PIN', 'Ask a parent', 'Forward the message'],
+      ),
+    ],
+    quiz: [
+      QuizQuestion(
+        id: 'q1',
+        prompt: 'What should you do if someone asks for a UPI PIN?',
+        options: ['Share it fast', 'Keep it private', 'Post it online'],
+        correctOptionIndex: 1,
+        explanation: 'A UPI PIN should stay private.',
+      ),
+    ],
+  ),
+  LessonDefinition(
+    id: 'saving-goals',
+    moduleId: 'money-basics',
+    title: 'Saving Goals',
+    summary: 'Break a big goal into small weekly steps.',
+    difficulty: LessonDifficulty.advanced,
+    estimatedMinutes: 7,
+    xpReward: 35,
+    coinReward: 10,
+    blocks: [
+      LessonContentBlock(
+        id: 'story-1',
+        type: LessonContentType.story,
+        title: 'The Cricket Bat Plan',
+        body:
+            'Anaya wants a Rs. 600 cricket bat. She decides how much to save every week.',
+      ),
+      LessonContentBlock(
+        id: 'flashcard-1',
+        type: LessonContentType.flashcard,
+        title: 'Savings Target',
+        body:
+            'A savings target is the amount you plan to collect for a future goal.',
+      ),
+      LessonContentBlock(
+        id: 'choice-1',
+        type: LessonContentType.interactive,
+        title: 'Weekly Step',
+        body: 'Small repeatable savings make big goals easier.',
+        prompt: 'How can Anaya reach Rs. 600 in 6 weeks?',
+        options: ['Save Rs. 100/week', 'Save Rs. 10/week', 'Spend everything'],
+      ),
+    ],
+    quiz: [
+      QuizQuestion(
+        id: 'q1',
+        prompt: 'A good savings goal should be...',
+        options: [
+          'Clear and trackable',
+          'Secret and random',
+          'Always impossible',
+        ],
+        correctOptionIndex: 0,
+        explanation: 'Clear goals are easier to track.',
+      ),
+    ],
+  ),
+];
