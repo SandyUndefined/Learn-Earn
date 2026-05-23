@@ -1,0 +1,113 @@
+import type { AdminDashboardSnapshot } from "@/lib/types";
+
+export const sampleAdminDashboard: AdminDashboardSnapshot = {
+  source: "sample",
+  metrics: [
+    {
+      label: "DAU",
+      value: "1,284",
+      detail: "Active learners today",
+      trend: "+8.4%",
+    },
+    {
+      label: "MAU",
+      value: "18,920",
+      detail: "Active users this month",
+      trend: "+12.1%",
+    },
+    {
+      label: "Retention",
+      value: "41%",
+      detail: "7-day returning learners",
+      trend: "+3.2%",
+    },
+    {
+      label: "Game engagement",
+      value: "63%",
+      detail: "Learners played this week",
+      trend: "+5.7%",
+    },
+  ],
+  analytics: {
+    retentionRate: 0.41,
+    dau: 1284,
+    mau: 18920,
+    lessonCompletionRate: 0.68,
+    gameEngagementRate: 0.63,
+  },
+  users: [
+    {
+      id: "usr_child_aarav",
+      displayName: "Aarav Sharma",
+      role: "child",
+      status: "active",
+      consentStatus: "granted",
+      createdAt: "2026-05-16",
+    },
+    {
+      id: "usr_parent_neha",
+      displayName: "Neha Sharma",
+      role: "parent",
+      status: "active",
+      consentStatus: "granted",
+      createdAt: "2026-05-15",
+    },
+    {
+      id: "usr_child_mira",
+      displayName: "Mira Kapoor",
+      role: "child",
+      status: "review",
+      consentStatus: "pending",
+      createdAt: "2026-05-20",
+    },
+  ],
+  lessons: [
+    {
+      id: "needs-vs-wants",
+      title: "Needs vs Wants",
+      moduleId: "money-basics",
+      difficulty: "beginner",
+      isPublished: true,
+      estimatedMinutes: 5,
+      updatedAt: "2026-05-20",
+    },
+    {
+      id: "upi-safety",
+      title: "UPI Safety Signals",
+      moduleId: "smart-spending",
+      difficulty: "intermediate",
+      isPublished: true,
+      estimatedMinutes: 6,
+      updatedAt: "2026-05-21",
+    },
+    {
+      id: "investment-risk",
+      title: "Investment Risk Lab",
+      moduleId: "beginner-investor",
+      difficulty: "advanced",
+      isPublished: false,
+      estimatedMinutes: 8,
+      updatedAt: "2026-05-22",
+    },
+  ],
+  moderationCases: [
+    {
+      id: "mod_ai_prompt_01",
+      subjectType: "ai_tutor_message",
+      subjectId: "msg_1842",
+      reason: "Blocked unsafe prompt about real-money investing.",
+      status: "reviewing",
+      severity: "high",
+      createdAt: "2026-05-23",
+    },
+    {
+      id: "mod_profile_02",
+      subjectType: "user_profile",
+      subjectId: "usr_child_mira",
+      reason: "Parent consent pending for child profile.",
+      status: "open",
+      severity: "medium",
+      createdAt: "2026-05-22",
+    },
+  ],
+};

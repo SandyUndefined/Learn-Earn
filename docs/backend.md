@@ -49,6 +49,9 @@ Core PRD tables:
 - `ai_tutor_messages`
 - `parent_controls`
 - `weekly_reports`
+- `app_metrics_daily`
+- `moderation_cases`
+- `admin_audit_events`
 
 Supporting tables:
 
@@ -65,6 +68,10 @@ Supporting tables:
   chat history in Supabase.
 - `parent_controls` stores session limits, notifications, and learning goals.
 - `weekly_reports` stores parent-facing weekly summaries and insights.
+- `app_metrics_daily` stores internal DAU, MAU, retention, lesson completion,
+  and game engagement metrics.
+- `moderation_cases` tracks internal safety, consent, and AI review queues.
+- `admin_audit_events` records sensitive internal admin actions.
 
 ## Reward Flow
 
