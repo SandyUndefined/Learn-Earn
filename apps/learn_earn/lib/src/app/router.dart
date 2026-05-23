@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/analytics/app_analytics.dart';
+import '../features/ai_tutor/presentation/ai_tutor_screen.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/auth_screen.dart';
 import '../features/child_profile/presentation/child_profile_screen.dart';
@@ -69,6 +70,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/child-profile',
         name: 'child-profile',
         builder: (context, state) => const ChildProfileScreen(),
+      ),
+      GoRoute(
+        path: '/ai-tutor',
+        name: 'ai-tutor',
+        builder: (context, state) => const AiTutorScreen(),
       ),
       GoRoute(
         path: '/lesson/:lessonId',

@@ -31,5 +31,8 @@ verify_jwt = true
 [functions.complete-lesson]
 verify_jwt = true
 
+[functions.ai-tutor]
+verify_jwt = true
+
 [functions.parental-consent]
 verify_jwt = true

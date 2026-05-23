@@ -13,6 +13,8 @@ The Flutter app uses a feature-first structure under `apps/learn_earn/lib/src`.
   summaries.
 - `features/learning` - lesson catalog, adaptive recommendation, lesson player,
   quiz flow, and progress sync.
+- `features/ai_tutor` - Money Mentor chat, safe Gemini-backed finance guidance,
+  and text-to-speech.
 - `shared` - reusable loading, empty, and page widgets.
 
 State management is Riverpod. Navigation is GoRouter with a stateful tab shell.
@@ -48,6 +50,24 @@ sample content locally. Lessons support:
 Admin CMS operations are represented by the `lessons`, `quizzes`,
 `quiz_answers`, storage `lesson-assets`, and `cms_events` tables. Admin UI can be
 added on top of the same tables without changing the mobile learning player.
+
+## AI Tutor
+
+Money Mentor supports English + Hinglish modes for:
+
+- Asking finance questions.
+- Explaining concepts.
+- Generating mini quizzes.
+- Motivational coaching.
+
+Flutter calls the Supabase `ai-tutor` Edge Function. Gemini is never called from
+the app directly. Chat history is stored in `ai_tutor_sessions` and
+`ai_tutor_messages`. If Supabase is not configured, the app shows local safe
+fallback replies for development.
+
+Set `GEMINI_API_KEY` as a Supabase secret when ready. The function also supports
+`GEMINI_MODEL`, defaulting to `gemini-2.5-flash`. Text-to-speech uses
+`flutter_tts` with the `en-IN` voice setting.
 
 ## Mini-Games
 

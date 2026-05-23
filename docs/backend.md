@@ -21,6 +21,7 @@ supabase functions serve submit-quiz
 supabase functions serve complete-game-session
 supabase functions serve claim-daily-quest
 supabase functions serve complete-lesson
+supabase functions serve ai-tutor
 supabase functions serve parental-consent
 ```
 
@@ -44,6 +45,8 @@ Core PRD tables:
 - `notification_events`
 - `lesson_progress`
 - `cms_events`
+- `ai_tutor_sessions`
+- `ai_tutor_messages`
 
 Supporting tables:
 
@@ -56,13 +59,15 @@ Supporting tables:
 - `lesson_progress` tracks lesson block progress, quiz score, and completion
   rewards.
 - `cms_events` audits admin lesson and quiz content operations.
+- `ai_tutor_sessions` and `ai_tutor_messages` store child-safe Money Mentor
+  chat history in Supabase.
 
 ## Reward Flow
 
 Reward-bearing client actions should not mutate wallets directly.
 
 1. Flutter calls `submit-quiz`, `complete-game-session`, `claim-daily-quest`,
-   or `complete-lesson` with the user's JWT.
+   `complete-lesson`, or `ai-tutor` with the user's JWT.
 2. The Edge Function validates the JWT with Supabase Auth.
 3. The function computes or validates the reward server-side.
 4. The function calls `award_learning_reward` using the service-role key.
@@ -88,7 +93,14 @@ Set these secrets in Supabase:
 supabase secrets set \
   SUPABASE_URL=... \
   SUPABASE_ANON_KEY=... \
-  SUPABASE_SERVICE_ROLE_KEY=...
+  SUPABASE_SERVICE_ROLE_KEY=... \
+  GEMINI_API_KEY=...
+```
+
+Optional:
+
+```sh
+supabase secrets set GEMINI_MODEL=gemini-2.5-flash
 ```
 
 Deploy:
@@ -98,5 +110,6 @@ supabase functions deploy submit-quiz
 supabase functions deploy complete-game-session
 supabase functions deploy claim-daily-quest
 supabase functions deploy complete-lesson
+supabase functions deploy ai-tutor
 supabase functions deploy parental-consent
 ```

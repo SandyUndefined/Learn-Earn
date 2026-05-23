@@ -62,6 +62,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ),
         actions: [
           IconButton(
+            tooltip: 'AI tutor',
+            onPressed: () => context.go('/ai-tutor'),
+            icon: const Icon(Icons.psychology_outlined),
+          ),
+          IconButton(
             tooltip: 'Create child profile',
             onPressed: () => context.go('/child-profile'),
             icon: const Icon(Icons.face_outlined),
