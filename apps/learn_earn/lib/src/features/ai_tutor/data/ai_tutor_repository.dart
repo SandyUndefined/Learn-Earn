@@ -55,28 +55,32 @@ class AiTutorRepository {
       return _sampleMessages;
     }
 
-    final sessions = await client
-        .from('ai_tutor_sessions')
-        .select('id')
-        .eq('user_id', userId)
-        .order('updated_at', ascending: false)
-        .limit(1);
+    try {
+      final sessions = await client
+          .from('ai_tutor_sessions')
+          .select('id')
+          .eq('user_id', userId)
+          .order('updated_at', ascending: false)
+          .limit(1);
 
-    if (sessions.isEmpty) {
+      if (sessions.isEmpty) {
+        return _sampleMessages;
+      }
+
+      final session = Map<String, dynamic>.from(sessions.first as Map);
+      _activeSessionId = '${session['id']}';
+
+      final rows = await client
+          .from('ai_tutor_messages')
+          .select('id, role, content, created_at')
+          .eq('session_id', _activeSessionId!)
+          .order('created_at')
+          .limit(40);
+
+      return _messagesFromRows(rows);
+    } catch (_) {
       return _sampleMessages;
     }
-
-    final session = Map<String, dynamic>.from(sessions.first as Map);
-    _activeSessionId = '${session['id']}';
-
-    final rows = await client
-        .from('ai_tutor_messages')
-        .select('id, role, content, created_at')
-        .eq('session_id', _activeSessionId!)
-        .order('created_at')
-        .limit(40);
-
-    return _messagesFromRows(rows);
   }
 
   Future<AiTutorReply> sendMessage({
@@ -98,28 +102,43 @@ class AiTutorRepository {
       );
     }
 
-    final response = await client.functions.invoke(
-      'ai-tutor',
-      body: {
-        'message': message,
-        'intent': _wireIntent(intent),
-        if (_activeSessionId != null) 'sessionId': _activeSessionId,
-      },
-    );
+    try {
+      final response = await client.functions.invoke(
+        'ai-tutor',
+        body: {
+          'message': message,
+          'intent': _wireIntent(intent),
+          if (_activeSessionId != null) 'sessionId': _activeSessionId,
+        },
+      );
 
-    final data = response.data;
-    if (data is! Map) {
-      throw const AuthException('AI tutor returned an invalid response.');
+      final data = response.data;
+      if (data is! Map) {
+        throw const AuthException('AI tutor returned an invalid response.');
+      }
+
+      _activeSessionId = '${data['sessionId']}';
+      final messageMap = Map<String, dynamic>.from(data['message'] as Map);
+
+      return AiTutorReply(
+        sessionId: _activeSessionId!,
+        message: _messageFromRow(messageMap, roleFallback: 'assistant'),
+        safetyFlags: _asList(
+          data['safetyFlags'],
+        ).map((item) => '$item').toList(),
+      );
+    } catch (_) {
+      return AiTutorReply(
+        sessionId: 'local',
+        message: AiTutorMessage(
+          id: DateTime.now().microsecondsSinceEpoch.toString(),
+          role: 'assistant',
+          content: _fallbackReply(intent),
+          createdAt: DateTime.now(),
+        ),
+        safetyFlags: const ['offline_fallback'],
+      );
     }
-
-    _activeSessionId = '${data['sessionId']}';
-    final messageMap = Map<String, dynamic>.from(data['message'] as Map);
-
-    return AiTutorReply(
-      sessionId: _activeSessionId!,
-      message: _messageFromRow(messageMap, roleFallback: 'assistant'),
-      safetyFlags: _asList(data['safetyFlags']).map((item) => '$item').toList(),
-    );
   }
 
   List<AiTutorMessage> _messagesFromRows(Object? rows) {

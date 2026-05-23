@@ -24,15 +24,19 @@ class GameRepository {
     final client = _client;
 
     if (client != null) {
-      await client.functions.invoke(
-        'complete-game-session',
-        body: {
-          'gameType': gameType.name,
-          'score': score,
-          'durationSeconds': durationSeconds,
-        },
-      );
-      _ref.invalidate(gamificationSnapshotProvider);
+      try {
+        await client.functions.invoke(
+          'complete-game-session',
+          body: {
+            'gameType': gameType.name,
+            'score': score,
+            'durationSeconds': durationSeconds,
+          },
+        );
+        _ref.invalidate(gamificationSnapshotProvider);
+      } catch (_) {
+        // Keep the game loop responsive offline; server rewards remain canonical.
+      }
     }
 
     return GameSessionSummary(

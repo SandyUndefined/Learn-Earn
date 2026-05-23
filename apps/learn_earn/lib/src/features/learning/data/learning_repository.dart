@@ -102,23 +102,27 @@ class LearningRepository {
       );
     }
 
-    final response = await client.functions.invoke(
-      'complete-lesson',
-      body: {
-        'lessonId': lesson.id,
-        'quizScore': quizScore,
-        'completedBlockIds': lesson.blocks.map((block) => block.id).toList(),
-      },
-    );
-
-    final data = response.data;
-    if (data is Map && data['reward'] is Map) {
-      final reward = data['reward'] as Map;
-      return RewardBundle(
-        xp: _asInt(reward['xp']),
-        coins: _asInt(reward['coins']),
-        reason: '${reward['reason'] ?? 'Lesson complete'}',
+    try {
+      final response = await client.functions.invoke(
+        'complete-lesson',
+        body: {
+          'lessonId': lesson.id,
+          'quizScore': quizScore,
+          'completedBlockIds': lesson.blocks.map((block) => block.id).toList(),
+        },
       );
+
+      final data = response.data;
+      if (data is Map && data['reward'] is Map) {
+        final reward = data['reward'] as Map;
+        return RewardBundle(
+          xp: _asInt(reward['xp']),
+          coins: _asInt(reward['coins']),
+          reason: '${reward['reason'] ?? 'Lesson complete'}',
+        );
+      }
+    } catch (_) {
+      // Keep lessons usable offline; server progress sync will be added later.
     }
 
     return RewardBundle(

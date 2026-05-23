@@ -46,3 +46,4 @@ Backend setup is documented in [docs/backend.md](docs/backend.md).
 Mobile app setup is documented in [docs/mobile-app.md](docs/mobile-app.md).
 Parent dashboard setup is documented in [docs/parent-dashboard.md](docs/parent-dashboard.md).
 Admin panel setup is documented in [docs/admin-panel.md](docs/admin-panel.md).
+Performance and security hardening is documented in [docs/performance-security.md](docs/performance-security.md).

@@ -35,6 +35,10 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 The dashboard falls back to sample data when Supabase is not configured or no
 parent session exists.
 
+The app includes a Next.js `proxy.ts` with noindex headers, CSP, frame
+protection, static asset caching, and lightweight request throttling. Configure
+`WEB_RATE_LIMIT_PER_MINUTE` in hosting when needed.
+
 ## Features
 
 - Parent magic-link login.

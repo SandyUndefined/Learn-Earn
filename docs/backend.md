@@ -52,6 +52,7 @@ Core PRD tables:
 - `app_metrics_daily`
 - `moderation_cases`
 - `admin_audit_events`
+- `api_rate_limits`
 
 Supporting tables:
 
@@ -72,6 +73,7 @@ Supporting tables:
   and game engagement metrics.
 - `moderation_cases` tracks internal safety, consent, and AI review queues.
 - `admin_audit_events` records sensitive internal admin actions.
+- `api_rate_limits` protects Edge Functions from excessive per-user calls.
 
 ## Reward Flow
 
@@ -111,7 +113,9 @@ supabase secrets set \
 Optional:
 
 ```sh
-supabase secrets set GEMINI_MODEL=gemini-2.5-flash
+supabase secrets set \
+  GEMINI_MODEL=gemini-2.5-flash \
+  RATE_LIMIT_PER_MINUTE=60
 ```
 
 Deploy:

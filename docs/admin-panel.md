@@ -35,6 +35,10 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 Only users with `users.role = 'admin'` can read live operational data. Without
 Supabase configuration or an admin session, the interface renders sample data.
 
+The app includes a Next.js `proxy.ts` with noindex headers, CSP, frame
+protection, static asset caching, and lightweight request throttling. Configure
+`WEB_RATE_LIMIT_PER_MINUTE` in hosting when needed.
+
 ## Features
 
 - Admin magic-link login.

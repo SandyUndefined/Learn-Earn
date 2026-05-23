@@ -114,6 +114,16 @@ flutterfire configure
 After configuration, Firebase Analytics receives screen and event tracking, and
 Crashlytics receives Flutter/platform error reports.
 
+For production hardening, Firebase analytics and Crashlytics are disabled by
+default. Enable them only after consent and store disclosures are ready:
+
+```sh
+--dart-define=ENABLE_FIREBASE=true
+```
+
+Reward-bearing lesson, quest, game, and AI tutor calls fail soft during network
+loss so the app remains usable with local fallback data.
+
 ## Auth
 
 Auth is connected through `supabase_flutter`. The login/signup screens call

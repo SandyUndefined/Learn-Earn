@@ -16,6 +16,8 @@ export function jsonResponse(body: unknown, status = 200): Response {
     headers: {
       ...corsHeaders,
       'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
     },
   });
 }
@@ -33,8 +35,21 @@ export function errorResponse(error: unknown): Response {
 }
 
 export async function readJson(req: Request): Promise<Record<string, unknown>> {
+  const contentLength = Number(req.headers.get('Content-Length') ?? 0);
+  const maxBodyBytes = 32 * 1024;
+
+  if (contentLength > maxBodyBytes) {
+    throw new HttpError(413, 'Request body is too large');
+  }
+
   try {
-    const payload = await req.json();
+    const text = await req.text();
+
+    if (new TextEncoder().encode(text).length > maxBodyBytes) {
+      throw new HttpError(413, 'Request body is too large');
+    }
+
+    const payload = JSON.parse(text);
 
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
       throw new HttpError(400, 'Request body must be a JSON object');

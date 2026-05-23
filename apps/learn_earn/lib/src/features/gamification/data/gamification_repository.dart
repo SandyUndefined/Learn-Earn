@@ -97,19 +97,23 @@ class GamificationRepository {
       );
     }
 
-    final response = await client.functions.invoke(
-      'claim-daily-quest',
-      body: {'dailyQuestId': questId},
-    );
-
-    final data = response.data;
-    if (data is Map && data['reward'] is Map) {
-      final reward = data['reward'] as Map;
-      return RewardBundle(
-        xp: _asInt(reward['xp']),
-        coins: _asInt(reward['coins']),
-        reason: '${reward['reason'] ?? 'Daily quest complete'}',
+    try {
+      final response = await client.functions.invoke(
+        'claim-daily-quest',
+        body: {'dailyQuestId': questId},
       );
+
+      final data = response.data;
+      if (data is Map && data['reward'] is Map) {
+        final reward = data['reward'] as Map;
+        return RewardBundle(
+          xp: _asInt(reward['xp']),
+          coins: _asInt(reward['coins']),
+          reason: '${reward['reason'] ?? 'Daily quest complete'}',
+        );
+      }
+    } catch (_) {
+      // Keep local quest feedback available offline.
     }
 
     return const XpEngine().calculate(activityType: XpActivityType.dailyQuest);

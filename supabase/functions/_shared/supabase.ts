@@ -62,9 +62,44 @@ export async function authenticateRequest(
     throw new HttpError(401, 'Invalid or expired session');
   }
 
+  const adminClient = createAdminClient();
+  await enforceRateLimit(req, adminClient, user.id);
+
   return {
     userId: user.id,
     userClient,
-    adminClient: createAdminClient(),
+    adminClient,
   };
+}
+
+async function enforceRateLimit(
+  req: Request,
+  adminClient: ReturnType<typeof createClient>,
+  userId: string,
+): Promise<void> {
+  const url = new URL(req.url);
+  const action = url.pathname.split('/').filter(Boolean).pop() ??
+    'edge_function';
+  const limit = parsePositiveInteger(Deno.env.get('RATE_LIMIT_PER_MINUTE'), 60);
+
+  const { data, error } = await adminClient.rpc('check_rate_limit', {
+    p_identifier: userId,
+    p_action: action,
+    p_limit: limit,
+    p_window_seconds: 60,
+  });
+
+  if (error) {
+    console.error('Rate limit check failed', error);
+    throw new HttpError(503, 'Rate limit protection is unavailable');
+  }
+
+  if (data !== true) {
+    throw new HttpError(429, 'Too many requests. Please try again soon.');
+  }
+}
+
+function parsePositiveInteger(value: string | undefined, fallback: number) {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 }

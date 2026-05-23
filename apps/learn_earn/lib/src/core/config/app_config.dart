@@ -22,7 +22,7 @@ class AppConfig {
       ),
       enableFirebase: bool.fromEnvironment(
         'ENABLE_FIREBASE',
-        defaultValue: true,
+        defaultValue: false,
       ),
     );
   }

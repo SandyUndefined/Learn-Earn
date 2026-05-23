@@ -64,95 +64,111 @@ export async function loadDashboardSnapshot(
     return selectedSnapshot(sampleDashboard, selectedChildId);
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-  if (!user) {
-    return selectedSnapshot(sampleDashboard, selectedChildId);
-  }
+    if (!user) {
+      return selectedSnapshot(sampleDashboard, selectedChildId);
+    }
 
-  const relations = await loadRelations(user.id);
-  if (relations.length === 0) {
-    return selectedSnapshot(sampleDashboard, selectedChildId);
-  }
+    const relations = await loadRelations(user.id);
+    if (relations.length === 0) {
+      return selectedSnapshot(sampleDashboard, selectedChildId);
+    }
 
-  const childIds = relations.map((relation) => relation.child_id);
-  const [
-    walletsResult,
-    streaksResult,
-    progressResult,
-    sessionsResult,
-    reportsResult,
-    controlsResult,
-  ] = await Promise.all([
-    supabase.from("wallets").select("user_id,xp_balance,coin_balance").in("user_id", childIds),
-    supabase.from("streaks").select("user_id,current_count").in("user_id", childIds),
-    supabase
-      .from("lesson_progress")
-      .select("user_id,quiz_score,completed_at,updated_at")
-      .in("user_id", childIds),
-    supabase
-      .from("game_sessions")
-      .select("user_id,duration_seconds,started_at")
-      .in("user_id", childIds),
-    supabase
-      .from("weekly_reports")
-      .select(
-        "child_id,week_start,lessons_completed,quiz_accuracy,minutes_learned,streak_days,strengths,weaknesses,parent_summary",
-      )
-      .in("child_id", childIds)
-      .order("week_start", { ascending: false }),
-    supabase
-      .from("parent_controls")
-      .select(
-        "parent_id,child_id,daily_session_limit_minutes,notifications_enabled,weekly_goal_lessons,quiz_accuracy_goal",
-      )
-      .in("child_id", childIds),
-  ]);
+    const childIds = relations.map((relation) => relation.child_id);
+    const [
+      walletsResult,
+      streaksResult,
+      progressResult,
+      sessionsResult,
+      reportsResult,
+      controlsResult,
+    ] = await Promise.all([
+      supabase
+        .from("wallets")
+        .select("user_id,xp_balance,coin_balance")
+        .in("user_id", childIds),
+      supabase
+        .from("streaks")
+        .select("user_id,current_count")
+        .in("user_id", childIds),
+      supabase
+        .from("lesson_progress")
+        .select("user_id,quiz_score,completed_at,updated_at")
+        .in("user_id", childIds),
+      supabase
+        .from("game_sessions")
+        .select("user_id,duration_seconds,started_at")
+        .in("user_id", childIds),
+      supabase
+        .from("weekly_reports")
+        .select(
+          "child_id,week_start,lessons_completed,quiz_accuracy,minutes_learned,streak_days,strengths,weaknesses,parent_summary",
+        )
+        .in("child_id", childIds)
+        .order("week_start", { ascending: false }),
+      supabase
+        .from("parent_controls")
+        .select(
+          "parent_id,child_id,daily_session_limit_minutes,notifications_enabled,weekly_goal_lessons,quiz_accuracy_goal",
+        )
+        .in("child_id", childIds),
+    ]);
 
-  const wallets = (walletsResult.data ?? []) as WalletRow[];
-  const streaks = (streaksResult.data ?? []) as StreakRow[];
-  const progress = (progressResult.data ?? []) as LessonProgressRow[];
-  const sessions = (sessionsResult.data ?? []) as GameSessionRow[];
-  const reports = (reportsResult.data ?? []) as WeeklyReportRow[];
-  const controlsRows = (controlsResult.data ?? []) as ParentControlsRow[];
+    const wallets = (walletsResult.data ?? []) as WalletRow[];
+    const streaks = (streaksResult.data ?? []) as StreakRow[];
+    const progress = (progressResult.data ?? []) as LessonProgressRow[];
+    const sessions = (sessionsResult.data ?? []) as GameSessionRow[];
+    const reports = (reportsResult.data ?? []) as WeeklyReportRow[];
+    const controlsRows = (controlsResult.data ?? []) as ParentControlsRow[];
 
-  const children = relations.map((relation) => {
-    const wallet = wallets.find((row) => row.user_id === relation.child_id);
-    const streak = streaks.find((row) => row.user_id === relation.child_id);
-    const childProgress = progress.filter((row) => row.user_id === relation.child_id);
-    const childSessions = sessions.filter((row) => row.user_id === relation.child_id);
-    const latestReport = reports.find((row) => row.child_id === relation.child_id);
+    const children = relations.map((relation) => {
+      const wallet = wallets.find((row) => row.user_id === relation.child_id);
+      const streak = streaks.find((row) => row.user_id === relation.child_id);
+      const childProgress = progress.filter(
+        (row) => row.user_id === relation.child_id,
+      );
+      const childSessions = sessions.filter(
+        (row) => row.user_id === relation.child_id,
+      );
+      const latestReport = reports.find((row) => row.child_id === relation.child_id);
 
-    return buildChildOverview({
-      relation,
-      wallet,
-      streak,
-      progress: childProgress,
-      sessions: childSessions,
-      report: latestReport,
+      return buildChildOverview({
+        relation,
+        wallet,
+        streak,
+        progress: childProgress,
+        sessions: childSessions,
+        report: latestReport,
+      });
     });
-  });
 
-  const selectedChild =
-    children.find((child) => child.childId === selectedChildId) ?? children[0];
-  const selectedReports = reports
-    .filter((report) => report.child_id === selectedChild.childId)
-    .slice(0, 4)
-    .map(mapWeeklyReport);
-  const selectedControls =
-    controlsRows.find((row) => row.child_id === selectedChild.childId) ??
-    controlsRows[0];
+    const selectedChild =
+      children.find((child) => child.childId === selectedChildId) ?? children[0];
+    const selectedReports = reports
+      .filter((report) => report.child_id === selectedChild.childId)
+      .slice(0, 4)
+      .map(mapWeeklyReport);
+    const selectedControls =
+      controlsRows.find((row) => row.child_id === selectedChild.childId) ??
+      controlsRows[0];
 
-  return {
-    source: "supabase",
-    children,
-    selectedChild,
-    weeklyReports:
-      selectedReports.length > 0 ? selectedReports : sampleDashboard.weeklyReports,
-    controls: mapControls(selectedControls),
-  };
+    return {
+      source: "supabase",
+      children,
+      selectedChild,
+      weeklyReports:
+        selectedReports.length > 0
+          ? selectedReports
+          : sampleDashboard.weeklyReports,
+      controls: mapControls(selectedControls),
+    };
+  } catch {
+    return selectedSnapshot(sampleDashboard, selectedChildId);
+  }
 }
 
 export async function saveParentControls(

@@ -50,95 +50,103 @@ export async function loadAdminDashboard(): Promise<AdminDashboardSnapshot> {
     return sampleAdminDashboard;
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-  if (!user) {
+    if (!user) {
+      return sampleAdminDashboard;
+    }
+
+    const { data: profile } = await supabase
+      .from("users")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+
+    if (profile?.role !== "admin") {
+      return sampleAdminDashboard;
+    }
+
+    const [usersResult, lessonsResult, moderationResult, metricsResult] =
+      await Promise.all([
+        supabase
+          .from("users")
+          .select(
+            "id,display_name,role,parental_consent_status,last_seen_at,created_at",
+          )
+          .order("created_at", { ascending: false })
+          .limit(50),
+        supabase
+          .from("lessons")
+          .select(
+            "id,title,module,difficulty,is_published,estimated_minutes,updated_at",
+          )
+          .order("updated_at", { ascending: false })
+          .limit(50),
+        supabase
+          .from("moderation_cases")
+          .select("id,subject_type,subject_id,reason,status,severity,created_at")
+          .order("created_at", { ascending: false })
+          .limit(25),
+        supabase
+          .from("app_metrics_daily")
+          .select(
+            "retention_rate,dau,mau,lesson_completion_rate,game_engagement_rate",
+          )
+          .order("metric_date", { ascending: false })
+          .limit(1),
+      ]);
+
+    const users = ((usersResult.data ?? []) as UserRow[]).map(mapUser);
+    const lessons = ((lessonsResult.data ?? []) as LessonRow[]).map(mapLesson);
+    const moderationCases = (
+      (moderationResult.data ?? []) as ModerationRow[]
+    ).map(mapModerationCase);
+    const analytics = mapAnalytics(
+      (metricsResult.data?.[0] ?? null) as MetricsRow | null,
+    );
+
+    return {
+      source: "supabase",
+      metrics: [
+        {
+          label: "DAU",
+          value: analytics.dau.toLocaleString(),
+          detail: "Active users today",
+          trend: "Live",
+        },
+        {
+          label: "MAU",
+          value: analytics.mau.toLocaleString(),
+          detail: "Active users this month",
+          trend: "Live",
+        },
+        {
+          label: "Retention",
+          value: `${Math.round(analytics.retentionRate * 100)}%`,
+          detail: "7-day returning learners",
+          trend: "Live",
+        },
+        {
+          label: "Game engagement",
+          value: `${Math.round(analytics.gameEngagementRate * 100)}%`,
+          detail: "Weekly game participation",
+          trend: "Live",
+        },
+      ],
+      users: users.length > 0 ? users : sampleAdminDashboard.users,
+      lessons: lessons.length > 0 ? lessons : sampleAdminDashboard.lessons,
+      moderationCases:
+        moderationCases.length > 0
+          ? moderationCases
+          : sampleAdminDashboard.moderationCases,
+      analytics,
+    };
+  } catch {
     return sampleAdminDashboard;
   }
-
-  const { data: profile } = await supabase
-    .from("users")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (profile?.role !== "admin") {
-    return sampleAdminDashboard;
-  }
-
-  const [usersResult, lessonsResult, moderationResult, metricsResult] =
-    await Promise.all([
-      supabase
-        .from("users")
-        .select(
-          "id,display_name,role,parental_consent_status,last_seen_at,created_at",
-        )
-        .order("created_at", { ascending: false })
-        .limit(50),
-      supabase
-        .from("lessons")
-        .select("id,title,module,difficulty,is_published,estimated_minutes,updated_at")
-        .order("updated_at", { ascending: false })
-        .limit(50),
-      supabase
-        .from("moderation_cases")
-        .select("id,subject_type,subject_id,reason,status,severity,created_at")
-        .order("created_at", { ascending: false })
-        .limit(25),
-      supabase
-        .from("app_metrics_daily")
-        .select(
-          "retention_rate,dau,mau,lesson_completion_rate,game_engagement_rate",
-        )
-        .order("metric_date", { ascending: false })
-        .limit(1),
-    ]);
-
-  const users = ((usersResult.data ?? []) as UserRow[]).map(mapUser);
-  const lessons = ((lessonsResult.data ?? []) as LessonRow[]).map(mapLesson);
-  const moderationCases = (
-    (moderationResult.data ?? []) as ModerationRow[]
-  ).map(mapModerationCase);
-  const analytics = mapAnalytics((metricsResult.data?.[0] ?? null) as MetricsRow | null);
-
-  return {
-    source: "supabase",
-    metrics: [
-      {
-        label: "DAU",
-        value: analytics.dau.toLocaleString(),
-        detail: "Active users today",
-        trend: "Live",
-      },
-      {
-        label: "MAU",
-        value: analytics.mau.toLocaleString(),
-        detail: "Active users this month",
-        trend: "Live",
-      },
-      {
-        label: "Retention",
-        value: `${Math.round(analytics.retentionRate * 100)}%`,
-        detail: "7-day returning learners",
-        trend: "Live",
-      },
-      {
-        label: "Game engagement",
-        value: `${Math.round(analytics.gameEngagementRate * 100)}%`,
-        detail: "Weekly game participation",
-        trend: "Live",
-      },
-    ],
-    users: users.length > 0 ? users : sampleAdminDashboard.users,
-    lessons: lessons.length > 0 ? lessons : sampleAdminDashboard.lessons,
-    moderationCases:
-      moderationCases.length > 0
-        ? moderationCases
-        : sampleAdminDashboard.moderationCases,
-    analytics,
-  };
 }
 
 export async function updateModerationStatus(

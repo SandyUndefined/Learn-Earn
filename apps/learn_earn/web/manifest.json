@@ -1,11 +1,11 @@
 {
-    "name": "learn_earn",
-    "short_name": "learn_earn",
+    "name": "Learn&Earn",
+    "short_name": "Learn&Earn",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F7F8FB",
+    "theme_color": "#0F766E",
+    "description": "Gamified financial literacy for kids and families.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
