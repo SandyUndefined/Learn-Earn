@@ -47,6 +47,8 @@ Core PRD tables:
 - `cms_events`
 - `ai_tutor_sessions`
 - `ai_tutor_messages`
+- `parent_controls`
+- `weekly_reports`
 
 Supporting tables:
 
@@ -61,6 +63,8 @@ Supporting tables:
 - `cms_events` audits admin lesson and quiz content operations.
 - `ai_tutor_sessions` and `ai_tutor_messages` store child-safe Money Mentor
   chat history in Supabase.
+- `parent_controls` stores session limits, notifications, and learning goals.
+- `weekly_reports` stores parent-facing weekly summaries and insights.
 
 ## Reward Flow
 
